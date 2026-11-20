@@ -466,15 +466,18 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
           packets.u[i] = 0;
           let next = e.next;
           if (next < 0) {
-            // Prefer the unfolded architecture's links so its flow is visibly alive
-            next =
-              focusArch && focusArch.length > 0 && s.rand() < 0.5
-                ? focusArch[Math.floor(s.rand() * focusArch.length)]
-                : Math.floor(s.rand() * edges.length);
-            // Skip folded architecture links: nothing to see there
-            if (edges[next].projectIndex >= 0 && s.ufe[edges[next].projectIndex] < 0.5) {
+            // Distribute packets gracefully so architecture edges receive a clean flow instead of a congested pile-up
+            if (focusArch && focusArch.length > 0 && s.rand() < 0.12) {
+              next = focusArch[Math.floor(s.rand() * focusArch.length)];
+            } else {
               next = Math.floor(s.rand() * edges.length);
-              if (edges[next].projectIndex >= 0 && s.ufe[edges[next].projectIndex] < 0.5) next = 0;
+              let attempts = 0;
+              while (edges[next].projectIndex >= 0 && s.ufe[edges[next].projectIndex] < 0.5 && attempts++ < 6) {
+                next = Math.floor(s.rand() * edges.length);
+              }
+              if (edges[next].projectIndex >= 0 && s.ufe[edges[next].projectIndex] < 0.5) {
+                next = Math.floor(s.rand() * Math.max(1, edges.length - 20));
+              }
             }
           }
           packets.edge[i] = next;
@@ -487,15 +490,21 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
         const b = isArch ? live[e.bNode] : e.b;
         const act = isArch ? s.ufe[e.projectIndex] : e.cluster < 0 ? 0.6 : activity(e.cluster, f);
         const w = packets.u[i];
-        writeMatrix(
-          pkM,
-          i,
-          a.x + (b.x - a.x) * w,
-          a.y + (b.y - a.y) * w,
-          a.z + (b.z - a.z) * w,
-          isArch && act < 0.05 ? 0 : 0.07 + 0.1 * act
-        );
-        shade(s.color, e.color, 0.35 + 0.65 * act);
+
+        const px = a.x + (b.x - a.x) * w;
+        const py = a.y + (b.y - a.y) * w;
+        const pz = a.z + (b.z - a.z) * w;
+
+        s.tmp.set(px, py, pz);
+        const distToCam = camera.position.distanceTo(s.tmp);
+        // Fade out and shrink if packet passes too close to the camera lens to avoid blocking visual components
+        const nearFade = Math.min(1, Math.max(0, (distToCam - 0.7) / 1.5));
+        const baseSize = 0.026 + 0.022 * act;
+        // Cap screen-projected scale so packets never balloon into massive objects when scrolling close
+        const finalScale = isArch && act < 0.05 ? 0 : Math.min(baseSize, distToCam * 0.016) * nearFade;
+
+        writeMatrix(pkM, i, px, py, pz, finalScale);
+        shade(s.color, e.color, 0.4 + 0.6 * act);
         pkC[i * 3] = s.color.r;
         pkC[i * 3 + 1] = s.color.g;
         pkC[i * 3 + 2] = s.color.b;
@@ -514,15 +523,19 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
       for (let k = 0; k < TRACE_COUNT; k++) {
         backbonePoint(data, Math.max(0, lead - k * 0.05), s.tmp);
         const fade = 1 - k / TRACE_COUNT;
+        const distToCam = camera.position.distanceTo(s.tmp);
+        const nearFade = Math.min(1, Math.max(0, (distToCam - 0.7) / 1.5));
+        const baseSize = 0.042 * (0.35 + 0.65 * fade) * (1 + Math.sin(t * 5) * 0.08 * motion);
+        const finalScale = Math.min(baseSize, distToCam * 0.018) * nearFade;
         writeMatrix(
           trM,
           k,
           s.tmp.x,
           s.tmp.y,
           s.tmp.z,
-          0.17 * (0.35 + 0.65 * fade) * (1 + Math.sin(t * 5) * 0.08 * motion)
+          finalScale
         );
-        shade(s.color, TRACE_COLOR, 0.25 + 0.75 * fade);
+        shade(s.color, TRACE_COLOR, 0.3 + 0.7 * fade);
         trC[k * 3] = s.color.r;
         trC[k * 3 + 1] = s.color.g;
         trC[k * 3 + 2] = s.color.b;
@@ -606,16 +619,28 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
         />
       </instancedMesh>
 
-      {/* Data packets */}
+      {/* Data packets (hexagonal icosahedron geometry) */}
       <instancedMesh ref={packetRef} args={[undefined, undefined, packetCount]} frustumCulled={false}>
         <icosahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial toneMapped={false} />
+        <meshBasicMaterial
+          transparent
+          opacity={0.8}
+          depthWrite={false}
+          toneMapped={false}
+          blending={THREE.AdditiveBlending}
+        />
       </instancedMesh>
 
       {/* The request travelling the backbone as you scroll */}
       <instancedMesh ref={traceRef} args={[undefined, undefined, TRACE_COUNT]} frustumCulled={false}>
         <icosahedronGeometry args={[1, 0]} />
-        <meshBasicMaterial toneMapped={false} />
+        <meshBasicMaterial
+          transparent
+          opacity={0.85}
+          depthWrite={false}
+          toneMapped={false}
+          blending={THREE.AdditiveBlending}
+        />
       </instancedMesh>
 
       {/* Core: the gateway everything hangs off */}
