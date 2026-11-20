@@ -172,18 +172,32 @@ a {
 }
 
 /* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
+:root {
+  --scrollbar-thumb: rgb(var(--ink-rgb) / 0.12);
+  --scrollbar-track: var(--bg-primary);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-primary);
-}
-::-webkit-scrollbar-thumb {
-  background: rgb(var(--ink-rgb) / 0.12);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgb(var(--gold-rgb) / 0.4);
+
+/* Legacy fallback for WebKit/Blink browsers */
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--gold-rgb) / 0.4);
+  }
 }
 
 /* Focus Visible Accessibility */
