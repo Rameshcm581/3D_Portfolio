@@ -15,10 +15,11 @@ import { MeshOverlay } from './MeshOverlay';
 import { describeNode } from './meshInteraction';
 import { EXHIBITION_PROJECTS } from '../../data/universeData';
 
-// The 3D scene (three.js + react-three-fiber, the bulk of the bundle) loads after the page has painted
-// Started at module load, not first render, so the download overlaps with React mounting the page
-const canvasModule = import('./UniverseCanvas');
-const UniverseCanvas = lazy(() => canvasModule.then((m) => ({ default: m.UniverseCanvas })));
+// The 3D scene (three.js + react-three-fiber, the bulk of the bundle) is deferred so initial critical
+// CSS, fonts, and the Hero stage paint immediately without network contention
+const UniverseCanvas = lazy(() =>
+  import('./UniverseCanvas').then((m) => ({ default: m.UniverseCanvas }))
+);
 
 // Which side of a section the content card sits on, leaving the other side open for the 3D scene
 const SIDES: Partial<Record<SectorId, 'right'>> = { experience: 'right' };
@@ -27,12 +28,28 @@ export const UniverseExperience: React.FC = () => {
   const [activeSectorId, setActiveSectorId] = useState<SectorId>('core');
   const [selectedSkillDomain, setSelectedSkillDomain] = useState<string | null>('backend');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [canvasReady, setCanvasReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
     return false;
   });
+
+  // Defer mounting heavy 3D canvas until initial paint & hero render settle
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const win = window as unknown as {
+        requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback: (id: number) => void;
+      };
+      const handle = win.requestIdleCallback(() => setCanvasReady(true), { timeout: 1200 });
+      return () => win.cancelIdleCallback(handle);
+    } else {
+      const timer = setTimeout(() => setCanvasReady(true), 250);
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   const activeRef = useRef<SectorId>('core');
   const reducedRef = useRef(reducedMotion);
@@ -238,10 +255,12 @@ export const UniverseExperience: React.FC = () => {
         Skip to main content
       </a>
 
-      {/* Fixed 3D background: the camera travels the service map as you scroll */}
-      <Suspense fallback={null}>
-        <UniverseCanvas reducedMotion={reducedMotion} paused={selectedProjectId !== null} />
-      </Suspense>
+      {/* Fixed 3D background: deferred until idle so FCP and LCP paint without delay */}
+      {canvasReady && (
+        <Suspense fallback={null}>
+          <UniverseCanvas reducedMotion={reducedMotion} paused={selectedProjectId !== null} />
+        </Suspense>
+      )}
       <MeshOverlay activeIndex={SECTORS.findIndex((s) => s.id === activeSectorId)} />
 
       <UniverseNav

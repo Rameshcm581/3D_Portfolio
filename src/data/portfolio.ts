@@ -217,7 +217,7 @@ export const portfolioData: PortfolioData = {
     phone: portfolio.person.phone,
     showPhone: portfolio.person.showPhone,
     resumeUrl: portfolio.person.resume.href && portfolio.person.resume.href.trim() !== '' ? portfolio.person.resume.href : null,
-    avatarUrl: '/images/ramesh-profile.png',
+    avatarUrl: '/images/ramesh-profile.webp',
     logoUrl: '/images/ramesh-logo-cropped.png',
   },
 

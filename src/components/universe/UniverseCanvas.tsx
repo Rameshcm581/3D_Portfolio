@@ -112,6 +112,19 @@ export function UniverseCanvas({ reducedMotion, paused }: UniverseCanvasProps) {
   const [lite] = useState(isTouchDevice);
   const [dprCeiling] = useState(maxDpr);
   const [dpr, setDpr] = useState(dprCeiling);
+  const [isDocumentVisible, setIsDocumentVisible] = useState(() =>
+    typeof document !== 'undefined' ? !document.hidden : true
+  );
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsDocumentVisible(!document.hidden);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  const isPaused = paused || !isDocumentVisible;
 
   return (
     <div
@@ -130,13 +143,13 @@ export function UniverseCanvas({ reducedMotion, paused }: UniverseCanvasProps) {
         <Canvas
           camera={{ position: [0, 0, 0], fov: 48, near: 0.1, far: 250 }}
           dpr={dpr}
-          frameloop={paused ? 'never' : 'demand'}
+          frameloop={isPaused ? 'never' : 'demand'}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           style={{ width: '100%', height: '100%' }}
         >
           
           <FrameGovernor
-            paused={paused}
+            paused={isPaused}
             onSlow={() => setDpr((d) => Math.max(1, d - 0.5))}
             onFast={() => setDpr((d) => Math.min(dprCeiling, d + 0.5))}
           />
