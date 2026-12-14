@@ -1,17 +1,14 @@
-/**
- * Portfolio content draft for Ramesh C.
- *
- * Source: the two resumes provided for this task (Software Engineer and
- * Python Automation Engineer). Confirm all content before publishing.
- * Employer-related projects are hidden by default until public disclosure is approved.
- */
+// Public portfolio content. Keep confidential drafts outside this repository.
 
 export type SkillGroup = {
+  id: string;
   title: string;
   skills: string[];
 };
 
 export type PortfolioProject = {
+  shortTitle: string;
+  specialty: string;
   id: string;
   title: string;
   category: "personal" | "professional";
@@ -37,9 +34,6 @@ export const portfolio = {
       "I build backend systems, automate workflows, and connect products through reliable APIs.",
     location: "Erode, Tamil Nadu, India",
     email: "rameshc182003@gmail.com",
-    /** Included from the resume, but deliberately not intended for public display by default. */
-    phone: "7548886455",
-    showPhone: false,
     socialLinks: [
       {
         label: "GitHub",
@@ -62,21 +56,21 @@ export const portfolio = {
   },
 
   site: {
-    title: "Ramesh C | Software Engineer",
+    title: "Ramesh C | Python & FastAPI Software Engineer",
     description:
       "Portfolio of Ramesh C, a software engineer focused on Python, FastAPI, backend systems, workflow automation, and applied AI.",
     /** Set this when your final domain is known. */
     canonicalUrl: null as string | null,
-    /** Add a real image path before configuring Open Graph previews. */
-    socialPreviewImage: null as string | null,
+    socialPreviewImage: "/social-preview.png",
   },
 
   hero: {
-    eyebrow: "SOFTWARE ENGINEER · BACKEND · AUTOMATION · AI",
+    eyebrow: "BACKEND ENGINEERING · AUTOMATION · APPLIED AI",
+    techPills: ["Python", "FastAPI", "Microservices", "REST APIs", "PostgreSQL", "MySQL", "Docker", "Playwright", "Applied AI"],
     title: "Building systems that make complex work simpler.",
     description:
-      "I develop Python-based backend services, API-driven products, and workflow automation across healthcare, mobility, hospitality, and AI-powered applications.",
-    primaryCta: { label: "Explore My Work", href: "#projects" },
+      "I build Python and FastAPI services, automate laboratory workflows, and integrate AI into products.",
+    primaryCta: { label: "View Projects", href: "#projects" },
     secondaryCta: { label: "Get In Touch", href: "#contact" },
     availabilityText: null as string | null,
   },
@@ -105,26 +99,28 @@ export const portfolio = {
     {
       value: "11+",
       label: "Independently deployable backend services",
-      note: "Healthcare management platform",
+      note: "Backend development",
     },
     {
       value: "5",
       label: "Independent microservices",
-      note: "Hospitality management system",
+      note: "Product engineering",
     },
     {
       value: "40+",
       label: "Database models",
-      note: "Hospitality management system",
+      note: "Product engineering",
     },
   ],
 
   skills: [
     {
+      id: "languages",
       title: "Languages",
       skills: ["Python", "Java", "C", "JavaScript"],
     },
     {
+      id: "backend",
       title: "Backend & APIs",
       skills: [
         "FastAPI",
@@ -137,26 +133,32 @@ export const portfolio = {
       ],
     },
     {
+      id: "databases",
       title: "Databases",
       skills: ["MySQL", "PostgreSQL"],
     },
     {
+      id: "automation",
       title: "Automation & Testing",
       skills: ["Playwright", "pytest", "Browser Automation", "Scheduled Monitoring"],
     },
     {
+      id: "ai",
       title: "AI & Computer Vision",
       skills: ["YOLO", "YOLOv8", "OpenCV", "Rasa", "Ollama", "Retrieval-Augmented Generation (RAG)"],
     },
     {
+      id: "devops",
       title: "DevOps & Observability",
       skills: ["Linux", "Bash", "Docker", "Git", "GitHub Actions", "Grafana"],
     },
     {
+      id: "frontend",
       title: "Frontend & Mobile",
       skills: ["React", "TypeScript", "Flutter", "HTML", "CSS", "Bootstrap", "Tailwind CSS"],
     },
     {
+      id: "integrations",
       title: "Integrations & Platforms",
       skills: ["Firebase", "Razorpay", "Paytm", "SendGrid", "mTalkz", "Google Maps", "Zoom", "Power BI"],
     },
@@ -179,7 +181,7 @@ export const portfolio = {
         "Implemented healthcare workflows spanning patient registration, appointments, clinical documentation, pharmacy, inventory, billing, and insurance/NHIS claims.",
         "Implemented RBAC, JWT authentication, audit trails, API rate limiting, and correlation-ID request tracing across services.",
         "Built an AI-powered customer-support platform using Rasa, a knowledge base, and local LLMs through Ollama, with human-agent fallback and tenant-level isolation.",
-        "Contributed to hospitality and ride-hailing platforms covering reservations, front-office operations, rides, pricing, payments, billing, and notifications.",
+        "Contributed to hospitality and mobility services covering reservations, front-office operations, rides, pricing, payments, billing, and notifications.",
       ],
     },
   ],
@@ -187,6 +189,8 @@ export const portfolio = {
   projects: [
     {
       id: "sitewatch",
+      shortTitle: "SiteWatch Monitoring",
+      specialty: "Microservices & Scheduled Automation",
       title: "SiteWatch: Website, TLS & Domain Monitoring",
       category: "personal",
       summary:
@@ -209,6 +213,8 @@ export const portfolio = {
     },
     {
       id: "retail-management",
+      shortTitle: "Retail Operations & POS",
+      specialty: "Enterprise Multi-Tenancy & Billing",
       title: "Multi-Tenant Retail Management & Billing Platform",
       category: "personal",
       summary:
@@ -231,6 +237,8 @@ export const portfolio = {
     },
     {
       id: "thirukural-rag",
+      shortTitle: "Thirukural RAG Search",
+      specialty: "Applied AI & Vector Embeddings",
       title: "Thirukural RAG: Scenario-Based Semantic Search",
       category: "personal",
       summary:
@@ -253,6 +261,8 @@ export const portfolio = {
     },
     {
       id: "brain-tumor-detection",
+      shortTitle: "YOLOv8 Computer Vision",
+      specialty: "Deep Learning & Image Processing",
       title: "Brain Tumor Detection & Localization using YOLOv8",
       category: "personal",
       summary:
@@ -269,95 +279,6 @@ export const portfolio = {
       technologies: ["Python", "YOLOv8", "OpenCV", "Deep Learning"],
       featured: true,
       showOnPortfolio: true,
-      githubUrl: null,
-      liveDemoUrl: null,
-      image: null,
-    },
-    {
-      id: "healthcare-management",
-      title: "Healthcare Management Platform",
-      category: "professional",
-      summary:
-        "A microservices-based healthcare platform spanning laboratory workflows, patient journeys, pharmacy, inventory, billing, and insurance claims.",
-      highlights: [
-        "Built around 11+ independently deployable backend services behind a centralized API Gateway.",
-        "Integrated laboratory analyzer workflows, specimen tracking, QC, delta checks, critical-value alerts, verification, and reporting.",
-        "Implemented JWT authentication, RBAC, audit trails, rate limiting, and correlation-ID tracing.",
-      ],
-      technologies: ["Python", "FastAPI", "MySQL", "SQLAlchemy", "REST APIs", "JWT", "Docker", "React", "Flutter", "Zoom"],
-      featured: false,
-      showOnPortfolio: false,
-      githubUrl: null,
-      liveDemoUrl: null,
-      image: null,
-    },
-    {
-      id: "customer-support-ai",
-      title: "Multi-Tenant Customer Support AI Platform",
-      category: "professional",
-      summary:
-        "An AI-powered support platform using intent recognition, a knowledge base, and local LLMs to automate customer conversations.",
-      highlights: [
-        "Used Rasa intent recognition and Ollama-based local LLMs.",
-        "Implemented human-agent fallback and escalation.",
-        "Isolated configurations, users, conversations, and AI settings by organization.",
-      ],
-      technologies: ["Python", "FastAPI", "Rasa", "Ollama", "MySQL", "REST APIs", "Microservices", "React"],
-      featured: false,
-      showOnPortfolio: false,
-      githubUrl: null,
-      liveDemoUrl: null,
-      image: null,
-    },
-    {
-      id: "hospitality-management",
-      title: "Hospitality Management System",
-      category: "professional",
-      summary:
-        "A microservices-based hotel operations system for reservations, front office, housekeeping, restaurant/kitchen operations, billing, and inventory.",
-      highlights: [
-        "Implemented reservation, rate-plan, payment, tax, and discount workflows, including group and multi-room bookings.",
-        "Delivered 100+ APIs and 40+ database models across five independent microservices.",
-        "Included multi-tenancy, RBAC, audit trails, and multi-country tax support.",
-      ],
-      technologies: ["Python", "FastAPI", "SQLAlchemy", "PostgreSQL", "MySQL", "JWT", "Microservices"],
-      featured: false,
-      showOnPortfolio: false,
-      githubUrl: null,
-      liveDemoUrl: null,
-      image: null,
-    },
-    {
-      id: "ride-hailing",
-      title: "Ride-Hailing & Mobility Platform",
-      category: "professional",
-      summary:
-        "A multi-tenant mobility platform with backend services for riders, drivers, trips, pricing, payments, and reporting.",
-      highlights: [
-        "Implemented ride booking, driver dispatch, scheduled rides, and multi-stop journeys.",
-        "Covered fare calculation, wallets, and Razorpay/Paytm payment workflows.",
-        "Integrated Google Maps, driver KYC verification, SOS alerts, and Firebase/mTalkz notifications.",
-      ],
-      technologies: ["Python", "FastAPI", "MySQL", "JWT", "Microservices", "Firebase", "Razorpay", "Paytm", "Google Maps", "Flutter", "React"],
-      featured: false,
-      showOnPortfolio: false,
-      githubUrl: null,
-      liveDemoUrl: null,
-      image: null,
-    },
-    {
-      id: "entrepreneurship-ecosystem",
-      title: "Entrepreneurship Ecosystem Management System",
-      category: "professional",
-      summary:
-        "A centralized platform connecting startups, mentors, investors, service providers, and government departments for discovery, funding, mentorship, and collaboration.",
-      highlights: [
-        "Designed around multiple participant groups in an entrepreneurship ecosystem.",
-        "Supported discovery, funding, mentorship, and collaboration workflows.",
-      ],
-      technologies: ["Python", "FastAPI", "Microservices", "React", "PostgreSQL"],
-      featured: false,
-      showOnPortfolio: false,
       githubUrl: null,
       liveDemoUrl: null,
       image: null,
@@ -392,13 +313,13 @@ export const portfolio = {
   ],
 
   certifications: [
-    { name: "Data Analytics with Python", issuer: "NPTEL", dateLabel: "Jan–Apr 2023" },
-    { name: "Artificial Intelligence Foundation Certificate", issuer: "Infosys", dateLabel: null as string | null },
+    { name: "Data Analytics with Python", issuer: "NPTEL (IIT Madras & Roorkee)", dateLabel: "Jan–Apr 2023" },
+    { name: "Artificial Intelligence Foundation Certificate", issuer: "Infosys Springboard", dateLabel: null as string | null },
     { name: "Full Stack Development", issuer: "Infomin Solutions", dateLabel: null as string | null },
     { name: "Introduction to IoT", issuer: "NPTEL", dateLabel: "Jan–Apr 2023" },
     { name: "RDBMS PostgreSQL Training", issuer: "Spoken Tutorial, IIT Bombay", dateLabel: null as string | null },
-    { name: "Introduction to MongoDB", issuer: "Course for Students", dateLabel: null as string | null },
-    { name: "UX Design by Example", issuer: "Infosys", dateLabel: null as string | null },
+    { name: "Introduction to MongoDB", issuer: "MongoDB Student Academy", dateLabel: null as string | null },
+    { name: "UX Design by Example", issuer: "Infosys Springboard", dateLabel: null as string | null },
   ],
 
   leadership: [
@@ -428,13 +349,6 @@ export const portfolio = {
     },
   ],
 
-  contact: {
-    heading: "Have a project or an engineering problem to solve?",
-    description:
-      "I’m open to connecting about software engineering, backend development, automation, and applied AI.",
-    email: "rameshc182003@gmail.com",
-    emailSubject: "Portfolio enquiry",
-  },
 } as const;
 
 export default portfolio;

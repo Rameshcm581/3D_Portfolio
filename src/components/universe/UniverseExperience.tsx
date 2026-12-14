@@ -11,6 +11,7 @@ import { ExperienceStage } from '../stages/ExperienceStage';
 import { EducationStage } from '../stages/EducationStage';
 import { ContactStage } from '../stages/ContactStage';
 import { scrollStore } from './scrollStore';
+import { SceneBoundary } from './SceneBoundary';
 import { MeshOverlay } from './MeshOverlay';
 import { describeNode } from './meshInteraction';
 import { EXHIBITION_PROJECTS } from '../../data/universeData';
@@ -28,7 +29,8 @@ export const UniverseExperience: React.FC = () => {
   const [activeSectorId, setActiveSectorId] = useState<SectorId>('core');
   const [selectedSkillDomain, setSelectedSkillDomain] = useState<string | null>('backend');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [canvasReady, setCanvasReady] = useState(false);
+  const selectedProject = EXHIBITION_PROJECTS.find((p) => p.id === selectedProjectId);
+  const [scene, setScene] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [reducedMotion, setReducedMotion] = useState(() => {
     if (typeof window !== 'undefined' && window.matchMedia) {
       return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -38,15 +40,35 @@ export const UniverseExperience: React.FC = () => {
 
   // Defer mounting heavy 3D canvas until initial paint & hero render settle
   useEffect(() => {
-    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    const prepare = () => {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      setScene(gl ? 'ready' : 'fallback');
+    };
+    // On touch screens keep the initial view light until the visitor interacts.
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      const events = ['pointerup', 'touchend', 'keydown'];
+      const cleanup = () => events.forEach(event => window.removeEventListener(event, start));
+      const start = () => {
+        cleanup();
+        timer = window.setTimeout(prepare, 100);
+      };
+      let timer = 0;
+      events.forEach(event => window.addEventListener(event, start, { passive: true }));
+      return () => {
+        cleanup();
+        window.clearTimeout(timer);
+      };
+    }
+    if ('requestIdleCallback' in window) {
       const win = window as unknown as {
         requestIdleCallback: (cb: () => void, opts?: { timeout: number }) => number;
         cancelIdleCallback: (id: number) => void;
       };
-      const handle = win.requestIdleCallback(() => setCanvasReady(true), { timeout: 1200 });
+      const handle = win.requestIdleCallback(prepare, { timeout: 1200 });
       return () => win.cancelIdleCallback(handle);
     } else {
-      const timer = setTimeout(() => setCanvasReady(true), 250);
+      const timer = setTimeout(prepare, 250);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -70,6 +92,7 @@ export const UniverseExperience: React.FC = () => {
     const el = document.getElementById(sectorId);
     if (!el) return;
     setSelectedProjectId(null);
+    el.focus({ preventScroll: true });
     el.scrollIntoView({ behavior: reducedRef.current ? 'auto' : 'smooth', block: 'start' });
   }, []);
 
@@ -165,11 +188,13 @@ export const UniverseExperience: React.FC = () => {
       if (e.pointerType === 'touch') {
         window.clearTimeout(touchTimer);
         touchTimer = window.setTimeout(() => {
+          scrollStore.lastInput = performance.now();
           scrollStore.pointerActive = false;
         }, 1500);
       }
     };
     const onLeave = () => {
+      scrollStore.lastInput = performance.now();
       scrollStore.pointerActive = false;
     };
 
@@ -194,6 +219,7 @@ export const UniverseExperience: React.FC = () => {
       window.removeEventListener('pointerup', onUp);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('click', onClick);
+      scrollStore.lastInput = performance.now();
       scrollStore.pointerActive = false;
     };
   }, [navigateToSector]);
@@ -232,11 +258,13 @@ export const UniverseExperience: React.FC = () => {
 
   useEffect(() => {
     scrollStore.skillDomain = selectedSkillDomain;
+    scrollStore.lastInput = performance.now();
   }, [selectedSkillDomain]);
 
   const section = (id: SectorId, content: React.ReactNode) => (
     <section
       id={id}
+      tabIndex={-1}
       className="page-section"
       data-side={SIDES[id]}
       aria-label={SECTORS.find((s) => s.id === id)?.label}
@@ -256,12 +284,15 @@ export const UniverseExperience: React.FC = () => {
       </a>
 
       {/* Fixed 3D background: deferred until idle so FCP and LCP paint without delay */}
-      {canvasReady && (
-        <Suspense fallback={null}>
-          <UniverseCanvas reducedMotion={reducedMotion} paused={selectedProjectId !== null} />
-        </Suspense>
+      {scene !== 'ready' && <div className="webgl-fallback-ambient" data-scene={scene} aria-hidden="true" />}
+      {scene === 'ready' && (
+        <SceneBoundary fallback={<div className="webgl-fallback-ambient" aria-hidden="true" />}>
+          <Suspense fallback={<div className="webgl-fallback-ambient" aria-hidden="true" />}>
+            <UniverseCanvas reducedMotion={reducedMotion} paused={selectedProjectId !== null} />
+            <MeshOverlay activeIndex={SECTORS.findIndex((s) => s.id === activeSectorId)} />
+          </Suspense>
+        </SceneBoundary>
       )}
-      <MeshOverlay activeIndex={SECTORS.findIndex((s) => s.id === activeSectorId)} />
 
       <UniverseNav
         activeSectorId={activeSectorId}
@@ -296,9 +327,9 @@ export const UniverseExperience: React.FC = () => {
       </main>
 
       {/* Project detail dossier */}
-      {selectedProjectId && (
+      {selectedProject && (
         <ProjectDossierModal
-          projectId={selectedProjectId}
+          project={selectedProject}
           onClose={() => setSelectedProjectId(null)}
         />
       )}

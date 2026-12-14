@@ -25,7 +25,7 @@ export const SECTORS: SectorConfig[] = [
     id: 'core',
     index: 0,
     label: 'The Engineering Core',
-    navLabel: 'Core',
+    navLabel: 'Home',
     tagline: 'Distributed Systems & Automation Engine',
     hash: '#core',
     cameraPosition: [0, 0, 7.2],
@@ -73,7 +73,7 @@ export const SECTORS: SectorConfig[] = [
     id: 'experience',
     index: 4,
     label: 'Engineering Journey',
-    navLabel: 'Journey',
+    navLabel: 'Experience',
     tagline: 'Enterprise Systems & Lab Automation',
     hash: '#experience',
     cameraPosition: [18, -17.2, 5.0],
@@ -85,7 +85,7 @@ export const SECTORS: SectorConfig[] = [
     id: 'education',
     index: 5,
     label: 'Knowledge & Credentials',
-    navLabel: 'Credentials',
+    navLabel: 'Education',
     tagline: 'Academic Foundation & Verified Certifications',
     hash: '#education',
     cameraPosition: [-18, -19.4, 4.8],
@@ -106,33 +106,3 @@ export const SECTORS: SectorConfig[] = [
     accentColor: '#38bdf8',
   },
 ];
-
-export interface ProjectInstallationConfig {
-  id: string;
-  name: string;
-  cameraPosition: [number, number, number];
-  cameraTarget: [number, number, number];
-}
-
-export const PROJECT_CAMERA_TARGETS: Record<string, { position: [number, number, number]; target: [number, number, number] }> = {
-  'sitewatch': {
-    position: [-33.5, 1.4, 0.8],
-    target: [-33.5, 1.0, -4],
-  },
-  'retail-management': {
-    position: [-29.8, 1.4, 1.8],
-    target: [-29.8, 1.0, -2.8],
-  },
-  'thirukural-rag': {
-    position: [-26, 1.4, 2.4],
-    target: [-26, 1.0, -2.2],
-  },
-  'brain-tumor-detection': {
-    position: [-22.2, 1.4, 1.8],
-    target: [-22.2, 1.0, -2.8],
-  },
-  'healthcare-management': {
-    position: [-18.5, 1.4, 0.8],
-    target: [-18.5, 1.0, -4],
-  },
-};

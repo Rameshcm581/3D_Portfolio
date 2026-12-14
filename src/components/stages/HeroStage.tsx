@@ -9,24 +9,24 @@ interface HeroStageProps {
 }
 
 export const HeroStage: React.FC<HeroStageProps> = ({ onNavigateSector }) => {
-  const { hero } = portfolioData;
+  const { hero, personal, socials } = portfolioData;
 
   return (
     <section className="hero-stage-container" aria-labelledby="hero-title">
       {/* Eyebrow Identity Pill */}
       <div className="hero-identity-tag">
         <Compass size={14} />
-        <span>RAMESH C</span>
+        <span>{personal.role.toUpperCase()}</span>
       </div>
 
       {/* Main Personal Name */}
       <h1 id="hero-title" className="hero-title-name">
-        RAMESH C
+        {personal.name.toUpperCase()}
       </h1>
 
       {/* Subrole & Specializations */}
       <div className="hero-subrole">
-        SOFTWARE ENGINEER · BACKEND ENGINEERING · AUTOMATION · APPLIED AI
+        {hero.eyebrow}
       </div>
 
       {/* Headline */}
@@ -36,7 +36,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onNavigateSector }) => {
 
       {/* Supporting Text */}
       <p className="hero-description">
-        I develop Python-based backend services, API-driven products, and workflow automation across healthcare, mobility, hospitality, and AI-powered applications.
+        {hero.description}
       </p>
 
       {/* Primary Actions: Explore the Universe, Contact Me */}
@@ -47,7 +47,7 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onNavigateSector }) => {
             onNavigateSector('projects');
           }}
         >
-          <span>EXPLORE THE UNIVERSE</span>
+          <span>{hero.primaryCta.label.toUpperCase()}</span>
           <ArrowRight size={16} />
         </button>
 
@@ -58,8 +58,10 @@ export const HeroStage: React.FC<HeroStageProps> = ({ onNavigateSector }) => {
           }}
         >
           <MessageSquare size={16} />
-          <span>CONTACT ME</span>
+          <span>{hero.secondaryCta.label.toUpperCase()}</span>
         </button>
+        <a className="hero-btn-secondary" href={socials.find(s => s.platform === 'github')?.url} target="_blank" rel="noopener noreferrer">GitHub</a>
+        {personal.resumeUrl && <a className="hero-btn-secondary" href={personal.resumeUrl} download>Download resume</a>}
       </div>
 
       {/* Core Engineering Tech Badges */}

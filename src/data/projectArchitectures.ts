@@ -86,22 +86,4 @@ export const PROJECT_ARCHITECTURES: Record<string, ProjectArchitecture> = {
     ],
     summary: 'Images are prepared, a YOLOv8 detector is trained, and predictions are drawn as boxes.',
   },
-  'healthcare-management': {
-    nodes: [
-      { label: 'Clients' },
-      { label: 'API Gateway', tech: 'FastAPI' },
-      { label: 'Auth', tech: 'JWT + RBAC' },
-      { label: 'Lab automation' },
-      { label: 'Support AI', tech: 'Rasa + Ollama' },
-      { label: 'Database', tech: 'MySQL' },
-    ],
-    links: [
-      [0, 1],
-      [1, 2],
-      [1, 3],
-      [1, 4],
-      [3, 5],
-    ],
-    summary: 'A central gateway routes to 11+ independently deployable services.',
-  },
 };

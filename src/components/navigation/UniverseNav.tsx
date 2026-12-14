@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Eye, Menu, X, ArrowRight } from 'lucide-react';
 import { SECTORS, type SectorId } from '../../types/universe';
+import { portfolioData } from '../../data/portfolio';
 import './UniverseNav.css';
 
 interface UniverseNavProps {
@@ -16,11 +17,18 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
   reducedMotion,
   onToggleReducedMotion,
 }) => {
+  const { personal } = portfolioData;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Keyboard navigation shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        document.querySelector<HTMLButtonElement>('.nav-mobile-toggle')?.focus();
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
         return;
       }
@@ -32,7 +40,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onNavigateSector]);
+  }, [onNavigateSector, mobileMenuOpen]);
 
   return (
     <header className="universe-nav-root" role="banner">
@@ -45,34 +53,34 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
             e.preventDefault();
             onNavigateSector('core');
           }}
-          aria-label="Ramesh C - Return to Engineering Core"
+          aria-label={personal.name + " home"}
         >
           <img
             src="/images/ramesh-logo-96.webp"
-            alt="Ramesh C Logo"
+            alt=""
             width={32}
             height={32}
             className="nav-brand-logo"
           />
           <div className="nav-brand-text">
-            <span className="nav-brand-name">RAMESH C</span>
-            <span className="nav-brand-title">Software Engineer</span>
+            <span className="nav-brand-name">{personal.name.toUpperCase()}</span>
+            <span className="nav-brand-title">{personal.role}</span>
           </div>
         </a>
 
         {/* Desktop Destination Links */}
-        <ul className="nav-links-track" role="menubar">
+        <ul className="nav-links-track">
           {SECTORS.map((sector) => {
             const isActive = sector.id === activeSectorId;
             return (
-              <li key={sector.id} role="none">
+              <li key={sector.id}>
                 <button
-                  role="menuitem"
+
                   className={`nav-link-btn ${isActive ? 'active' : ''}`}
                   onClick={() => {
                     onNavigateSector(sector.id);
                   }}
-                  aria-current={isActive ? 'page' : undefined}
+                  aria-current={isActive ? 'location' : undefined}
                 >
                   {sector.navLabel}
                 </button>
@@ -87,7 +95,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
           <button
             className={`nav-icon-btn ${reducedMotion ? 'active' : ''}`}
             onClick={onToggleReducedMotion}
-            title={reducedMotion ? 'Standard Motion Enabled' : 'Reduced Motion Enabled'}
+            title={reducedMotion ? 'Enable animation' : 'Reduce motion'}
             aria-label={reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion'}
           >
             <Eye size={16} />
@@ -109,6 +117,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -117,20 +126,20 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="nav-mobile-menu" role="menu">
+        <div className="nav-mobile-menu" id="mobile-navigation">
           {SECTORS.map((sector) => {
             const isActive = sector.id === activeSectorId;
             return (
               <button
                 key={sector.id}
-                role="menuitem"
+
                 className={`nav-mobile-item ${isActive ? 'active' : ''}`}
                 onClick={() => {
                   onNavigateSector(sector.id);
                   setMobileMenuOpen(false);
                 }}
               >
-                <span>{sector.label}</span>
+                <span>{sector.navLabel}</span>
                 <ArrowRight size={14} />
               </button>
             );

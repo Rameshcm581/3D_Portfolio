@@ -77,7 +77,7 @@ export const AboutStage: React.FC<AboutStageProps> = ({ onNavigateSector }) => {
               onNavigateSector('skills');
             }}
           >
-            <span>EXPLORE TECHNOLOGY NETWORKS</span>
+            <span>VIEW SKILLS</span>
             <ArrowRight size={16} />
           </button>
         </div>

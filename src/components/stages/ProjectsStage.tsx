@@ -11,6 +11,11 @@ interface ProjectsStageProps {
   onNavigateSector: (id: SectorId) => void;
 }
 
+function highlight(index: number) {
+  scrollStore.lastInput = performance.now();
+  scrollStore.highlightProject = index;
+}
+
 export const ProjectsStage: React.FC<ProjectsStageProps> = ({
   selectedProjectId,
   onSelectProject,
@@ -23,7 +28,7 @@ export const ProjectsStage: React.FC<ProjectsStageProps> = ({
         <div className="projects-dock-header">
           <div className="projects-dock-title">
             <Sparkles size={16} color="var(--accent-gold)" />
-            <span>Selected Projects<span className="dock-title-sub"> // 5 services in the mesh</span></span>
+            <span>Selected Projects<span className="dock-title-sub"> // {EXHIBITION_PROJECTS.length} case studies</span></span>
           </div>
           <button
             className="hero-btn-secondary"
@@ -37,7 +42,7 @@ export const ProjectsStage: React.FC<ProjectsStageProps> = ({
           </button>
         </div>
 
-        {/* 5 Project Installation Cards in the Dock */}
+        {/* Project Installation Cards in the Dock */}
         <div className="projects-cards-track">
           {EXHIBITION_PROJECTS.map((proj, index) => {
             const isSelected = selectedProjectId === proj.id;
@@ -45,25 +50,19 @@ export const ProjectsStage: React.FC<ProjectsStageProps> = ({
               <div
                 key={proj.id}
                 role="button"
+                aria-haspopup="dialog"
                 tabIndex={0}
                 className={`project-dock-card ${isSelected ? 'active' : ''}`}
-                onMouseEnter={() => {
-                  scrollStore.highlightProject = index;
-                }}
-                onMouseLeave={() => {
-                  scrollStore.highlightProject = -1;
-                }}
-                onFocus={() => {
-                  scrollStore.highlightProject = index;
-                }}
-                onBlur={() => {
-                  scrollStore.highlightProject = -1;
-                }}
+                onMouseEnter={() => highlight(index)}
+                onMouseLeave={() => highlight(-1)}
+                onFocus={() => highlight(index)}
+                onBlur={() => highlight(-1)}
                 onClick={() => {
                   onSelectProject(proj.id);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
                     onSelectProject(proj.id);
                   }
                 }}

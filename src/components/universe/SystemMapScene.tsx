@@ -203,7 +203,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
 
   const stars = useMemo(() => {
     const rand = mulberry32(11);
-    const count = lite ? 450 : 900;
+    const count = lite ? 300 : 900;
     const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       arr[i * 3] = (rand() - 0.5) * 90;
@@ -213,7 +213,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
     return arr;
   }, [lite]);
 
-  const packetCount = lite ? 50 : 110;
+  const packetCount = lite ? 36 : 110;
 
   // Per-frame simulation state lives in a ref: created lazily, rebuilt when the map changes
   const simRef = useRef<Sim | null>(null);
@@ -265,6 +265,16 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
       camera.fov = s.fov;
       camera.updateProjectionMatrix();
     }
+    // Shift only the opening view, keeping projected labels and hit testing aligned.
+    const { width, height } = state.size;
+    if (width >= 1100 && f < 1) {
+      const offset = -width * 0.255 * smoothstep(1 - f);
+      if (camera.view?.offsetX !== offset || camera.view.fullHeight !== height || !camera.view.enabled) {
+        camera.setViewOffset(width, height, offset, 0, width, height);
+      }
+    } else if (camera.view?.enabled) {
+      camera.clearViewOffset();
+    }
     camera.updateMatrixWorld();
 
     const motion = reducedMotion ? 0 : 1;
@@ -282,7 +292,8 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
     let unfolding = false;
     for (let p = 0; p < PROJECT_COUNT; p++) {
       const before = s.unfold[p];
-      s.unfold[p] = THREE.MathUtils.damp(before, p === focusProject ? 1 : 0, 5, dt);
+      const goal = p === focusProject ? 1 : 0;
+      s.unfold[p] = reducedMotion ? goal : THREE.MathUtils.damp(before, goal, 5, dt);
       s.ufe[p] = smoothstep(s.unfold[p]);
       const moving = Math.abs(s.unfold[p] - before) > 1e-5;
       // Keep updating for one frame after motion stops so the final position lands exactly
@@ -457,7 +468,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
       if (!pk.instanceColor) pk.setColorAt(0, s.color);
       const pkM = pk.instanceMatrix.array as Float32Array;
       const pkC = pk.instanceColor!.array as Float32Array;
-      const flow = reducedMotion ? 0.25 : 1;
+      const flow = reducedMotion ? 0 : 1;
       const focusArch = focusProject >= 0 && s.ufe[focusProject] > 0.5 ? s.archEdges[focusProject] : null;
       for (let i = 0; i < packetCount; i++) {
         let e = edges[packets.edge[i]];
@@ -562,6 +573,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
     }
 
     // Tell the frame governor whether anything is changing fast enough to deserve full frame rate
+    scrollStore.frame++;
     scrollStore.camMoving =
       speed > 0.003 ||
       unfolding ||

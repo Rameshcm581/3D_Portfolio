@@ -13,7 +13,7 @@ const TRACE: { route: string; via: string; status: string; ms: number }[] = [
   { route: 'GET /projects', via: 'gateway → project-svc', status: '200 OK', ms: 24 },
   { route: 'GET /experience', via: 'gateway → timeline-svc', status: '200 OK', ms: 15 },
   { route: 'GET /credentials', via: 'gateway → credentials-svc', status: '200 OK', ms: 11 },
-  { route: 'POST /contact', via: 'gateway → mail-svc', status: '202 Accepted', ms: 31 },
+  { route: 'GET /contact', via: 'gateway → profile-svc', status: '200 OK', ms: 31 },
 ];
 
 interface MeshOverlayProps {
@@ -36,10 +36,13 @@ export const MeshOverlay: React.FC<MeshOverlayProps> = ({ activeIndex }) => {
 
   useEffect(() => {
     let frame = 0;
+    let lastFrame = -1;
     let knownNodes: number[] | null = null;
 
     const tick = () => {
       frame = requestAnimationFrame(tick);
+      if (lastFrame === scrollStore.frame) return;
+      lastFrame = scrollStore.frame;
       const w = window.innerWidth;
       const h = window.innerHeight;
 
@@ -124,7 +127,7 @@ export const MeshOverlay: React.FC<MeshOverlayProps> = ({ activeIndex }) => {
         )}
       </div>
 
-      <div className="trace-hud" role="status" aria-label="Request trace for the current section">
+      <div className="trace-hud" aria-hidden="true">
         <span className="trace-dot" aria-hidden="true" />
         <span className="trace-route">{trace.route}</span>
         <span className="trace-via">{trace.via}</span>

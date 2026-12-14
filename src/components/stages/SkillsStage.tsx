@@ -1,7 +1,6 @@
 import React from 'react';
 import { ArrowRight, CheckCircle2, Cpu } from 'lucide-react';
 import { SKILL_DOMAINS } from '../../data/universeData';
-import { portfolioData, type SkillCategory } from '../../data/portfolio';
 import { type SectorId } from '../../types/universe';
 import './Stages.css';
 
@@ -18,22 +17,16 @@ export const SkillsStage: React.FC<SkillsStageProps> = ({
 }) => {
   const activeDomain = SKILL_DOMAINS.find((d) => d.id === selectedDomain) || SKILL_DOMAINS[0];
 
-  // Look up matching skill category in portfolioData if present
-  const matchingCategory = portfolioData.skillCategories.find(
-    (c: SkillCategory) => c.id === activeDomain.id || c.title.toLowerCase().includes(activeDomain.id)
-  );
-
   return (
     <div className="skills-stage-container">
       {/* Top Category Filter Selector */}
-      <div className="skills-top-bar" role="tablist" aria-label="Technology Clusters">
+      <div className="skills-top-bar" role="group" aria-label="Technology Clusters">
         {SKILL_DOMAINS.map((domain) => {
           const isSelected = domain.id === activeDomain.id;
           return (
             <button
               key={domain.id}
-              role="tab"
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               className={`skill-domain-tab ${isSelected ? 'active' : ''}`}
               onClick={() => {
                 onSelectDomain(domain.id);
@@ -61,15 +54,9 @@ export const SkillsStage: React.FC<SkillsStageProps> = ({
           {activeDomain.title}
         </h3>
 
-        {matchingCategory && (
-          <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginBottom: '1.25rem', lineHeight: '1.6' }}>
-            {matchingCategory.description}
-          </p>
-        )}
-
         {/* Verified Technologies Tags */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.5rem' }}>
-          {activeDomain.techs.map((tech) => (
+          {activeDomain.skills.map((tech) => (
             <div
               key={tech}
               style={{
@@ -100,7 +87,7 @@ export const SkillsStage: React.FC<SkillsStageProps> = ({
               onNavigateSector('projects');
             }}
           >
-            <span>ENTER PROJECT GALAXY</span>
+            <span>VIEW PROJECTS</span>
             <ArrowRight size={14} />
           </button>
         </div>

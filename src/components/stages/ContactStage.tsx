@@ -10,15 +10,25 @@ interface ContactStageProps {
 }
 
 export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) => {
-  const { personal } = portfolioData;
-  const [copied, setCopied] = useState(false);
+  const { personal, socials } = portfolioData;
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const copied = copyStatus === 'copied';
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(personal.email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  React.useEffect(() => {
+    if (copyStatus === 'idle') return;
+    const timer = window.setTimeout(() => setCopyStatus('idle'), 4000);
+    return () => window.clearTimeout(timer);
+  }, [copyStatus]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personal.email);
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('failed');
+    }
   };
 
   const handleDirectSend = (e: React.FormEvent) => {
@@ -34,7 +44,7 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
       <section className="spatial-card" aria-labelledby="contact-title">
         <div className="spatial-eyebrow cyan">
           <Mail size={14} />
-          <span>Quantum Transmission Channel</span>
+          <span>Contact</span>
         </div>
 
         <h2 id="contact-title" className="spatial-heading">
@@ -73,8 +83,11 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
               title="Copy Email Address"
             >
               {copied ? <Check size={14} color="var(--accent-emerald)" /> : <Copy size={14} />}
-              <span>{copied ? 'COPIED TO CLIPBOARD' : 'COPY'}</span>
+              <span aria-live="polite">{copied ? 'COPIED' : 'COPY'}</span>
             </button>
+          </div>
+          <div role="status">
+            {copyStatus === 'failed' && 'Copy unavailable. Select the address below to copy it manually.'}
           </div>
           <a
             href={`mailto:${personal.email}`}
@@ -98,6 +111,7 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
             </label>
             <input
               id="contact-subject"
+              maxLength={120}
               type="text"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
@@ -121,9 +135,15 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
             </label>
             <textarea
               id="contact-message"
+              required
+              maxLength={1000}
               rows={3}
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                e.currentTarget.setCustomValidity(value.trim() ? '' : 'Enter a message.');
+                setMessage(value);
+              }}
               placeholder="Describe your technical requirements or collaboration opportunity..."
               style={{
                 width: '100%',
@@ -139,13 +159,14 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
             />
           </div>
 
+          <p className="email-hint">Your email app will open a draft for you to review and send. You can also email me directly at the address above.</p>
           <button
             type="submit"
             className="hero-btn-primary"
             style={{ width: '100%', justifyContent: 'center' }}
           >
             <Send size={15} />
-            <span className="contact-submit-label">TRANSMIT MESSAGE (EMAIL)</span>
+            <span className="contact-submit-label">OPEN EMAIL APP</span>
           </button>
         </form>
 
@@ -153,7 +174,7 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1.25rem', borderTop: '1px solid rgb(var(--ink-rgb) / 0.08)', flexWrap: 'wrap', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <a
-              href="https://github.com/Rameshcm581"
+              href={socials.find(s => s.platform === 'github')?.url}
               target="_blank"
               rel="noopener noreferrer"
               className="hero-btn-secondary"
@@ -163,7 +184,7 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
               <span>GitHub</span>
             </a>
             <a
-              href="https://linkedin.com/in/rameshc581mc"
+              href={socials.find(s => s.platform === 'linkedin')?.url}
               target="_blank"
               rel="noopener noreferrer"
               className="hero-btn-secondary"
@@ -182,7 +203,7 @@ export const ContactStage: React.FC<ContactStageProps> = ({ onNavigateSector }) 
             }}
           >
             <RotateCcw size={14} />
-            <span>RETURN TO CORE</span>
+            <span>BACK TO TOP</span>
           </button>
         </div>
       </section>

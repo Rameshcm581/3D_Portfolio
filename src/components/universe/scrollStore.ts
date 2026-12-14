@@ -11,6 +11,7 @@ export interface NodeInfo {
 }
 
 export const scrollStore = {
+  frame: 0,
   /** Continuous section position: 0 = first section centred, 6 = last section centred */
   progress: 0,
   /** Pointer position, -1..1 on both axes */

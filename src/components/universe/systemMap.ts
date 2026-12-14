@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { EXHIBITION_PROJECTS, SKILL_DOMAINS } from '../../data/universeData';
-import { PROJECT_ARCHITECTURES } from '../../data/projectArchitectures';
+import { PROJECT_ARCHITECTURES } from '../../data/portfolio';
 
 // A service mesh the camera travels along as the page scrolls. Each portfolio
 // section owns one cluster of nodes; a backbone links the cluster hubs.
@@ -253,10 +253,10 @@ export function buildSystemMap({ portrait }: BuildOptions): SystemMapData {
     } else if (c === 3) {
       // Projects: a project service fanning out to one node per project, each of which
       // can unfold into that project's architecture
-      const xs = [-6, -3, 0, 3, 6];
+      const projectCount = EXHIBITION_PROJECTS.length;
       let prevProject = -1;
-      xs.forEach((x, i) => {
-        const project = EXHIBITION_PROJECTS[i];
+      EXHIBITION_PROJECTS.forEach((project, i) => {
+        const x = projectCount === 1 ? 0 : (12 * i) / (projectCount - 1) - 6;
         const id = addNode(
           center,
           new THREE.Vector3(x, 1.4 + Math.sin(i * 1.7) * 0.7, 1.4 - Math.abs(x) * 0.12),

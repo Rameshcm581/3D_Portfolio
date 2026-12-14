@@ -233,7 +233,7 @@
   color: var(--accent-gold);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1120px) {
   .nav-links-track {
     display: none;
   }
@@ -270,8 +270,8 @@
 
   .nav-icon-btn,
   .nav-mobile-toggle {
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
   }
 
   .nav-brand {
@@ -281,4 +281,12 @@
   .nav-brand-name {
     font-size: 0.82rem;
   }
+}
+
+.nav-mobile-menu {
+  max-height: calc(100dvh - 6rem);
+  overflow: auto;
+}
+@media (max-width: 480px) {
+  .universe-nav-root { padding: 0.65rem; }
 }

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { PROJECT_ARCHITECTURES } from '../../data/projectArchitectures';
+import { PROJECT_ARCHITECTURES } from '../../data/portfolio';
 
-const BOX_W = 124;
+const BOX_W = 156;
 const BOX_H = 46;
 const FLOW_GAP = 30; // gap between stages, along the direction of flow
 const CROSS_GAP = 12; // gap between boxes in the same stage
@@ -82,7 +82,7 @@ export const ArchitectureDiagram: React.FC<{ projectId: string }> = ({ projectId
         className="arch-svg"
         role="img"
         aria-label={`System flow: ${arch.summary}`}
-        style={{ maxWidth: width * 1.3 }}
+        style={{ maxWidth: width * 1.3, minWidth: width * 0.85 }}
       >
         <defs>
           <marker id={markerId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">

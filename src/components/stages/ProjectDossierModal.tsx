@@ -1,38 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, CheckCircle2, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { GithubIcon } from '../common/BrandIcons';
-import { portfolioData, type Project } from '../../data/portfolio';
+import type { Project } from '../../data/portfolio';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import './Stages.css';
 
 interface ProjectDossierModalProps {
-  projectId: string;
+  project: Project;
   onClose: () => void;
 }
 
-export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({ projectId, onClose }) => {
+export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({ project, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
-
-  // Find project in portfolioData or synthesize from professional data
-  const project: Project | undefined = portfolioData.projects.find((p) => p.id === projectId) || {
-    id: 'healthcare-management',
-    title: 'Professional Engineering Systems (Younder Bots)',
-    category: 'Enterprise Healthcare Microservices',
-    featured: true,
-    showOnPortfolio: true,
-    tagline: '11+ Microservices platform with laboratory analyzer automation and RBAC.',
-    problem: 'Healthcare laboratory and clinical workflows require dependable specimen tracking, delta checks, and unified microservice coordination without single points of failure.',
-    solution: 'Architected and deployed Python/FastAPI microservices behind a central API Gateway with Docker containerization, analyzer hardware interfacing, and structured audit trails.',
-    highlights: [
-      'Engineered 11+ independently deployable backend microservices behind a central API Gateway.',
-      'Automated laboratory analyzer workflows (specimen tracking, QC, delta checks, critical alerts).',
-      'Implemented JWT authentication, RBAC, audit trails, and correlation-ID request tracing.',
-      'Constructed AI-assisted customer support with Rasa and Ollama local LLMs.',
-    ],
-    techStack: ['Python', 'FastAPI', 'Docker', 'MySQL', 'SQLAlchemy', 'REST APIs', 'Rasa', 'Ollama'],
-    githubUrl: null,
-    liveUrl: null,
-  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -83,7 +62,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({ projec
       <div style={{ marginBottom: '1.75rem', paddingRight: '2.5rem' }}>
         <div className="spatial-eyebrow cyan">
           <ShieldCheck size={14} />
-          <span>EXHIBIT DOSSIER // {project.category.toUpperCase()}</span>
+          <span>CASE STUDY // {project.category.toUpperCase()}</span>
         </div>
         <h2 id="dossier-title" style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(1.5rem, 2.5vw, 2.1rem)', fontWeight: 800, color: 'var(--text-primary)', marginBottom: '0.4rem', lineHeight: 1.25 }}>
           {project.title}
@@ -169,7 +148,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({ projec
               style={{ padding: '0.65rem 1.25rem', fontSize: '0.85rem', textDecoration: 'none' }}
             >
               <GithubIcon size={16} />
-              <span>Codebase</span>
+              <span>GitHub</span>
             </a>
           )}
           {project.liveUrl && (
@@ -180,7 +159,7 @@ export const ProjectDossierModal: React.FC<ProjectDossierModalProps> = ({ projec
               className="hero-btn-primary"
               style={{ padding: '0.65rem 1.25rem', fontSize: '0.85rem', textDecoration: 'none' }}
             >
-              <span>Live System</span>
+              <span>Live demo</span>
               <ExternalLink size={16} />
             </a>
           )}
