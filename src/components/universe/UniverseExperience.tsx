@@ -163,7 +163,7 @@ export const UniverseExperience: React.FC = () => {
     };
   }, [navigateToSector]);
 
-  // Pointer: drives camera parallax and lets the mesh react. The canvas ignores pointer
+  // Pointer: lets the mesh react. The canvas ignores pointer
   // events, so we only treat the pointer as "on the mesh" over empty page, not over cards.
   useEffect(() => {
     let touchTimer = 0;
@@ -224,23 +224,6 @@ export const UniverseExperience: React.FC = () => {
     };
   }, [navigateToSector]);
 
-  // Reveal each section's content the first time it scrolls into view
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.12 }
-    );
-    document.querySelectorAll('.page-section').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
   // Keep the page still behind an open project dossier
   useEffect(() => {
     if (!selectedProjectId) return;
@@ -267,7 +250,7 @@ export const UniverseExperience: React.FC = () => {
       tabIndex={-1}
       className="page-section"
       data-side={SIDES[id]}
-      aria-label={SECTORS.find((s) => s.id === id)?.label}
+      aria-label={SECTORS.find((s) => s.id === id)?.navLabel}
     >
       <div className="section-inner">{content}</div>
     </section>
@@ -276,6 +259,7 @@ export const UniverseExperience: React.FC = () => {
   return (
     <div
       className={`universe-experience-root${reducedMotion ? ' reduced-motion' : ''}`}
+      data-active={activeSectorId}
       style={{ width: '100%', position: 'relative', background: 'var(--bg-primary)' }}
     >
       {/* Accessible skip link */}

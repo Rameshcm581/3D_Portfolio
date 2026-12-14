@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Eye, Menu, X, ArrowRight } from 'lucide-react';
+import { Pause, Play, Menu, X, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SECTORS, type SectorId } from '../../types/universe';
 import { portfolioData } from '../../data/portfolio';
 import './UniverseNav.css';
@@ -17,7 +17,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
   reducedMotion,
   onToggleReducedMotion,
 }) => {
-  const { personal } = portfolioData;
+  const { personal, socials } = portfolioData;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Keyboard navigation shortcuts
@@ -35,6 +35,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
       const num = parseInt(e.key, 10);
       if (num >= 1 && num <= SECTORS.length) {
         e.preventDefault();
+        setMobileMenuOpen(false);
         onNavigateSector(SECTORS[num - 1].id);
       }
     };
@@ -51,6 +52,7 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
           className="nav-brand"
           onClick={(e) => {
             e.preventDefault();
+            setMobileMenuOpen(false);
             onNavigateSector('core');
           }}
           aria-label={personal.name + " home"}
@@ -62,20 +64,16 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
             height={32}
             className="nav-brand-logo"
           />
-          <div className="nav-brand-text">
-            <span className="nav-brand-name">{personal.name.toUpperCase()}</span>
-            <span className="nav-brand-title">{personal.role}</span>
-          </div>
+          {personal.name}
         </a>
 
         {/* Desktop Destination Links */}
         <ul className="nav-links-track">
-          {SECTORS.map((sector) => {
+          {SECTORS.slice(0, -1).map((sector) => {
             const isActive = sector.id === activeSectorId;
             return (
               <li key={sector.id}>
                 <button
-
                   className={`nav-link-btn ${isActive ? 'active' : ''}`}
                   onClick={() => {
                     onNavigateSector(sector.id);
@@ -91,24 +89,27 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
 
         {/* Right Utility Actions */}
         <div className="nav-actions">
-          {/* Reduced Motion Toggle */}
+          <a className="nav-github" href={socials.find(link => link.platform === 'github')?.url} target="_blank" rel="noopener noreferrer">
+            GitHub <ArrowUpRight />
+          </a>
           <button
             className={`nav-icon-btn ${reducedMotion ? 'active' : ''}`}
             onClick={onToggleReducedMotion}
             title={reducedMotion ? 'Enable animation' : 'Reduce motion'}
             aria-label={reducedMotion ? 'Disable Reduced Motion' : 'Enable Reduced Motion'}
           >
-            <Eye size={16} />
+            {reducedMotion ? <Play /> : <Pause />}
           </button>
 
           {/* Contact Direct CTA */}
           <button
-            className="nav-cta-btn"
+            className="nav-cta-btn secondary"
+            aria-current={activeSectorId === 'contact' ? 'location' : undefined}
             onClick={() => {
               onNavigateSector('contact');
             }}
           >
-            Get In Touch
+            Contact
           </button>
 
           {/* Mobile Menu Toggle */}
@@ -126,13 +127,13 @@ export const UniverseNav: React.FC<UniverseNavProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="nav-mobile-menu" id="mobile-navigation">
+        <div className="nav-mobile-menu" aria-label="Sections" role="navigation" id="mobile-navigation">
           {SECTORS.map((sector) => {
             const isActive = sector.id === activeSectorId;
             return (
               <button
                 key={sector.id}
-
+                aria-current={isActive ? "location" : undefined}
                 className={`nav-mobile-item ${isActive ? 'active' : ''}`}
                 onClick={() => {
                   onNavigateSector(sector.id);

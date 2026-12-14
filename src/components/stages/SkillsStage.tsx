@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2, Cpu } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { SKILL_DOMAINS } from '../../data/universeData';
 import { type SectorId } from '../../types/universe';
 import './Stages.css';
@@ -15,83 +15,22 @@ export const SkillsStage: React.FC<SkillsStageProps> = ({
   onSelectDomain,
   onNavigateSector,
 }) => {
-  const activeDomain = SKILL_DOMAINS.find((d) => d.id === selectedDomain) || SKILL_DOMAINS[0];
-
+  const active = SKILL_DOMAINS.find(domain => domain.id === selectedDomain) ?? SKILL_DOMAINS[0];
   return (
-    <div className="skills-stage-container">
-      {/* Top Category Filter Selector */}
-      <div className="skills-top-bar" role="group" aria-label="Technology Clusters">
-        {SKILL_DOMAINS.map((domain) => {
-          const isSelected = domain.id === activeDomain.id;
-          return (
-            <button
-              key={domain.id}
-              aria-pressed={isSelected}
-              className={`skill-domain-tab ${isSelected ? 'active' : ''}`}
-              onClick={() => {
-                onSelectDomain(domain.id);
-              }}
-            >
-              {domain.title}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Floating Cluster Inspector Detail Panel */}
-      <section className="skills-detail-floating" aria-labelledby="skills-domain-title">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-          <div className="spatial-eyebrow">
-            <Cpu size={14} />
-            <span>TECHNOLOGY NETWORK CLUSTER</span>
-          </div>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', color: 'var(--accent-cyan)' }}>
-            TECH STACK
-          </span>
-        </div>
-
-        <h3 id="skills-domain-title" style={{ fontFamily: 'var(--font-sans)', fontSize: '1.45rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '0.65rem' }}>
-          {activeDomain.title}
-        </h3>
-
-        {/* Verified Technologies Tags */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '1.5rem' }}>
-          {activeDomain.skills.map((tech) => (
-            <div
-              key={tech}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.45rem',
-                background: 'rgb(var(--ink-rgb) / 0.05)',
-                border: '1px solid rgb(var(--gold-rgb) / 0.25)',
-                borderRadius: '8px',
-                padding: '0.45rem 0.85rem',
-                fontSize: '0.84rem',
-                color: 'var(--text-primary)',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              <CheckCircle2 size={14} color="var(--accent-cyan)" />
-              <span>{tech}</span>
-            </div>
-          ))}
-        </div>
-
-        {/* Advance to Project Exhibition */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            className="hero-btn-primary"
-            style={{ padding: '0.65rem 1.4rem', fontSize: '0.85rem' }}
-            onClick={() => {
-              onNavigateSector('projects');
-            }}
-          >
-            <span>VIEW PROJECTS</span>
-            <ArrowRight size={14} />
+    <article className="panel">
+      <h2>Skills</h2>
+      <div className="domains" role="group" aria-label="Skill areas">
+        {SKILL_DOMAINS.map(domain => (
+          <button key={domain.id} aria-pressed={active.id === domain.id} onClick={() => onSelectDomain(domain.id)}>
+            {domain.title}
           </button>
-        </div>
-      </section>
-    </div>
+        ))}
+      </div>
+      <div aria-live="polite">
+        <h3 id="skills-domain-title">{active.title}</h3>
+        <ul className="skills-list">{active.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+      </div>
+      <button className="forward" onClick={() => onNavigateSector('projects')}>View projects <ArrowRight /></button>
+    </article>
   );
 };

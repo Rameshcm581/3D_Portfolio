@@ -17,10 +17,9 @@ const maxDpr = () => {
   return Math.min(window.devicePixelRatio || 1, isTouchDevice() ? 1.5 : 2);
 };
 
-const IDLE_FRAME_MS = 125;
 const INTERACTION_GRACE_MS = 350;
 
-// Keep ambient motion slow while idle. Reduced motion only redraws on changes.
+// Only animate during interaction and camera settling. Idle views stay still.
 function FrameGovernor({
   paused,
   reducedMotion,
@@ -37,19 +36,13 @@ function FrameGovernor({
   useEffect(() => {
     if (paused) return;
     let raf = 0;
-    let last = -Infinity;
     let input = -1;
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      const busy =
-        scrollStore.camMoving ||
-        now - scrollStore.lastInput < INTERACTION_GRACE_MS;
-      const redraw = reducedMotion
-        ? input !== scrollStore.lastInput || scrollStore.camMoving
-        : busy || now - last >= IDLE_FRAME_MS;
+      const recentInput = now - scrollStore.lastInput < INTERACTION_GRACE_MS;
+      const redraw = input !== scrollStore.lastInput || scrollStore.camMoving || (!reducedMotion && recentInput);
       if (redraw) {
         input = scrollStore.lastInput;
-        last = now;
         invalidate();
       }
     };

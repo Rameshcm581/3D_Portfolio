@@ -12,83 +12,27 @@
   font-display: swap;
 }
 
-/* ==========================================================================
-   Design System & Global Styling
-   Aesthetic: Premium Editorial Software Engineering Portfolio
-   ========================================================================== */
-
 :root {
-  /* Color Palette - Deep Charcoal & Near-Black */
-  --bg-primary: #0a0b0e;
-  --bg-surface: #111317;
-  --bg-surface-elevated: #161920;
-  --bg-surface-translucent: rgba(17, 19, 23, 0.85);
-  --bg-card: rgba(18, 20, 27, 0.75);
-  --bg-card-hover: rgba(24, 28, 38, 0.92);
-
-  /* Borders & Dividers - Restrained & Clean */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-medium: rgba(255, 255, 255, 0.15);
-  --border-active: rgba(207, 168, 81, 0.4);
-
-  /* Typography Colors - Warm Off-White & Balanced Grays */
-  --text-primary: #f5f5f7;
-  --text-secondary: #c5cbd5;
-  --text-muted: #9ca3af;
-  --text-dim: #7c8797;
-
-  /* Accents - Muted Gold from Personal Brand */
-  --accent-gold: #cfa851;
-  --accent-gold-light: #dfc070;
-  --accent-gold-glow: rgba(207, 168, 81, 0.22);
-  --accent-gold-border: rgba(207, 168, 81, 0.3);
-  --accent-gold-subtle: rgba(207, 168, 81, 0.08);
-
-  /* Controlled Technical Accents */
-  --accent-cyan: #38bdf8;
-  --accent-cyan-subtle: rgba(56, 189, 248, 0.1);
-  --accent-emerald: #10b981;
-  --accent-emerald-subtle: rgba(16, 185, 129, 0.1);
-
-  /* Typography */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-
-  /* Theme-aware building blocks (RGB triplets, for use as rgb(var(--x) / alpha)) */
   color-scheme: dark;
-  --ink-rgb: 255 255 255; /* text-coloured overlays and hairlines */
-  --gold-rgb: 223 192 112;
-  --cyan-rgb: 56 189 248;
-  --emerald-rgb: 16 185 129;
-  --panel-rgb: 10 13 20; /* glass panels */
-  --panel-raised-rgb: 18 22 32; /* hovered / selected panels */
-  --scrim-rgb: 4 6 10; /* modal backdrop */
-  --shadow-rgb: 0 0 0;
-  --on-accent: #0c0f17; /* text on gold buttons */
-
-  /* Layout Spacing */
-  --container-max-width: 1220px;
-  --header-height: 76px;
-  --section-padding: clamp(5rem, 8vw, 8rem);
-
-  /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.7);
-  --shadow-gold: 0 0 25px rgba(207, 168, 81, 0.18);
-
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
-  --radius-full: 9999px;
-
-  /* Transitions */
-  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-normal: 250ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-smooth: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  --bg-primary: #0e1013;
+  --surface: #17191d;
+  --raised: #22252a;
+  --line: rgb(255 255 255 / 10%);
+  --text-primary: #f2f1ec;
+  --text-secondary: #c2c5cb;
+  --text-muted: #a1a6af;
+  --accent-gold: #dfc070;
+  --accent-gold-light: #efcf83;
+  --accent-cyan: #84c6d9;
+  --on-accent: #141413;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --radius-sm: 8px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 160ms var(--ease);
+  --edge: clamp(24px, 6vw, 96px);
+  --content: 1320px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Reset & Base */
@@ -135,8 +79,8 @@ body {
 h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
   line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 
 p {
@@ -152,13 +96,13 @@ a {
 
 /* Selection */
 ::selection {
-  background: var(--accent-gold-glow);
-  color: #ffffff;
+  background: var(--accent-gold);
+  color: var(--on-accent);
 }
 
 /* Custom Scrollbar */
 :root {
-  --scrollbar-thumb: rgb(var(--ink-rgb) / 0.12);
+  --scrollbar-thumb: rgb(255 255 255 / 20%);
   --scrollbar-track: var(--bg-primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
@@ -181,7 +125,7 @@ a {
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgb(var(--gold-rgb) / 0.4);
+    background: var(--text-muted);
   }
 }
 
@@ -196,4 +140,32 @@ a {
 html,
 body {
   overscroll-behavior-y: none;
+}
+
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+button, a {
+  transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
+}
+button, .actions a, .socials a, .nav-github {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 44px;
+  border-radius: 8px;
+}
+button svg, a svg { width: 16px; height: 16px; flex: none; stroke-width: 1.5; }
+.primary, .secondary { padding: 0 20px; border: 1px solid transparent; }
+.primary { background: var(--accent-gold); color: var(--on-accent); }
+.primary:hover { background: var(--accent-gold-light); }
+.secondary { background: var(--surface); border-color: var(--line); }
+.secondary:hover { background: var(--raised); }
+.forward { color: var(--accent-gold); }
+.forward:hover, .socials a:hover, .mail-row a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation: none !important;
+  transition: none !important;
 }

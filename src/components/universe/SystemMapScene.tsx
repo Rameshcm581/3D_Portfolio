@@ -27,10 +27,10 @@ const NEAR_NODES = 2;
 const NEAR_EDGES = 1.3;
 
 // Colours are dimmed toward black and blended additively, so nodes and links glow on the dark background
-const BG_HEX = '#07080b';
+const BG_HEX = '#0e1013';
 const TRACE_COLOR = new THREE.Color('#fff1c1');
 const STAR_COLOR = '#9fb6d6';
-const STAR_OPACITY = 0.65;
+const STAR_OPACITY = 0.32;
 const WIRE_OPACITY = 0.55;
 const DIM = 0.22; // resting brightness of an inactive node
 const FOG = 0.011;
@@ -122,8 +122,6 @@ interface Sim {
   pos: THREE.Vector3;
   tmp: THREE.Vector3;
   smooth: number;
-  parX: number;
-  parY: number;
   fov: number;
   ready: boolean;
   /** False until the first frame has written every buffer, including the parts normally skipped */
@@ -162,8 +160,6 @@ function createSim(data: SystemMapData, packetCount: number): Sim {
     pos: new THREE.Vector3(),
     tmp: new THREE.Vector3(),
     smooth: 0,
-    parX: 0,
-    parY: 0,
     fov: BASE_FOV,
     ready: false,
     primed: false,
@@ -247,13 +243,6 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
     curve.getPoint(u, s.pos);
     curve.getPoint(Math.min(1, u + 0.05), s.look);
 
-    const px = reducedMotion ? 0 : scrollStore.pointerX * 0.45;
-    const py = reducedMotion ? 0 : scrollStore.pointerY * 0.3;
-    s.parX = THREE.MathUtils.damp(s.parX, px, 3, dt);
-    s.parY = THREE.MathUtils.damp(s.parY, py, 3, dt);
-    s.pos.x += s.parX;
-    s.pos.y += s.parY;
-
     camera.position.copy(s.pos);
     camera.lookAt(s.look);
 
@@ -265,15 +254,21 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
       camera.fov = s.fov;
       camera.updateProjectionMatrix();
     }
-    // Shift only the opening view, keeping projected labels and hit testing aligned.
+    // Offset the camera viewport, keeping node hit tests and labels in the same projection.
     const { width, height } = state.size;
-    if (width >= 1100 && f < 1) {
-      const offset = -width * 0.255 * smoothstep(1 - f);
-      if (camera.view?.offsetX !== offset || camera.view.fullHeight !== height || !camera.view.enabled) {
-        camera.setViewOffset(width, height, offset, 0, width, height);
-      }
-    } else if (camera.view?.enabled) {
-      camera.clearViewOffset();
+    const stacked = width < 960;
+    const opening = smoothstep(Math.max(0, 1 - f));
+    const projects = smoothstep(Math.max(0, 1 - Math.abs(f - 3)));
+    const heroScale = stacked ? Math.max(2, height / width + 0.25) : Math.max(1, height / width * 1.76);
+    const projectScale = Math.max(1.16, height / width * 1.68);
+    const scale = 1 + (heroScale - 1) * opening + (projectScale - 1) * projects;
+    const shiftX = (stacked ? height * 0.12 : width * 0.265 * scale) * opening;
+    const shiftY = (stacked ? 0.25 * opening : 0) - (stacked ? 0.32 : 0.08) * projects;
+    const x = width * (1 - scale) / 2 - shiftX;
+    const y = height * ((1 - scale) / 2 - shiftY * scale);
+    const view = camera.view;
+    if (!view || view.offsetX !== x || view.offsetY !== y || view.fullWidth !== width || view.fullHeight !== height) {
+      camera.setViewOffset(width, height, x, y, width * scale, height * scale);
     }
     camera.updateMatrixWorld();
 
@@ -310,7 +305,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
     }
 
     // --- Nodes: project to screen, find what the pointer is over, and update their instances ---
-    const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const tanHalf = scale * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const pointerOn = scrollStore.pointerActive;
     const domain = scrollStore.skillDomain;
     const solid = solidRef.current;
@@ -574,11 +569,7 @@ export function SystemMapScene({ reducedMotion, lite }: SystemMapSceneProps) {
 
     // Tell the frame governor whether anything is changing fast enough to deserve full frame rate
     scrollStore.frame++;
-    scrollStore.camMoving =
-      speed > 0.003 ||
-      unfolding ||
-      Math.abs(s.parX - px) > 0.003 ||
-      Math.abs(s.parY - py) > 0.003;
+    scrollStore.camMoving = speed > 0.003 || unfolding;
   });
 
   const coreHub = hubs[0];

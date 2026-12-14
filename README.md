@@ -6,7 +6,7 @@ A seven-section React and TypeScript portfolio built with Vite and React Three F
 
 Use Node.js 24 and npm. Install dependencies with `npm ci`, then run `npm run dev`. Use the URL Vite prints in the terminal. Direct section links include `/#projects` and `/#contact`.
 
-The desktop scene loads during idle time. On touch devices the first touch or keypress schedules loading. Reduced motion honors the operating system setting and the header toggle. It stops idle animation and snaps the camera to the current scroll position. A static background keeps the page usable if WebGL or the scene download fails.
+The desktop scene loads during idle time. The still gateway preview in `public/images/gateway.png` comes from the 3D scene. On touch devices the first touch or keypress schedules loading. Reduced motion honors the operating system setting and the header toggle. Rendering pauses while idle. Reduced motion snaps the camera to the current scroll position. A static background keeps the page usable if WebGL or the scene download fails.
 
 ## Editing content
 

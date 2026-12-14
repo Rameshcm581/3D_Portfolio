@@ -65,22 +65,19 @@ export const portfolio = {
   },
 
   hero: {
-    eyebrow: "BACKEND ENGINEERING · AUTOMATION · APPLIED AI",
-    techPills: ["Python", "FastAPI", "Microservices", "REST APIs", "PostgreSQL", "MySQL", "Docker", "Playwright", "Applied AI"],
-    title: "Building systems that make complex work simpler.",
+    title: "Backend engineering and automation",
     description:
-      "I build Python and FastAPI services, automate laboratory workflows, and integrate AI into products.",
-    primaryCta: { label: "View Projects", href: "#projects" },
-    secondaryCta: { label: "Get In Touch", href: "#contact" },
-    availabilityText: null as string | null,
+      "I build Python APIs with FastAPI, automate lab workflows and integrate AI into customer support tools.",
+    primaryCta: { label: "View projects", href: "#projects" },
+    secondaryCta: { label: "Get in touch", href: "#contact" },
   },
 
   about: {
-    heading: "Engineering reliable systems, from APIs to workflows.",
+    heading: "How I work",
     paragraphs: [
-      "I’m a software engineer with 1.5+ years of experience building Python and FastAPI services, integrating REST APIs, and automating workflows for healthcare, mobility, and hospitality products.",
-      "My work has included microservice-based platforms, authentication and role-based access control, database-backed business workflows, scheduled monitoring and alerts, payment and notification integrations, and applications that use AI and computer vision.",
-      "I enjoy solving practical engineering problems: making systems easier to operate, keeping workflows dependable, and turning complex requirements into maintainable software.",
+      "I’ve spent over a year and a half building Python services for healthcare, mobility and hospitality teams.",
+      "My work ranges from access controls and database design to payment integrations, automated alerts and computer vision.",
+      "I like tracing a workflow from the first API request to the final result, then finding steps that people can stop doing by hand.",
     ],
     focusAreas: [
       "Backend engineering and API design",

@@ -28,7 +28,7 @@ export const scrollStore = {
 
   /** performance.now() of the last scroll / pointer / touch input, so the renderer knows when the visitor is interacting */
   lastInput: 0,
-  /** Set by the scene: true while the camera, parallax or an unfold is still moving */
+  /** Set by the scene: true while the camera or an unfold is still moving */
   camMoving: false,
 
   // Written by the scene each frame, read by the DOM overlay

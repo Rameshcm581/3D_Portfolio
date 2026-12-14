@@ -1,20 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { SECTORS } from '../../types/universe';
 import { scrollStore } from './scrollStore';
 import { describeNode, type NodeDescription } from './meshInteraction';
 
 // DOM layer over the 3D scene: text labels pinned to nodes, the hover tooltip,
-// and the request-trace readout. Positions are written straight to the DOM each
+// and the section indicator. Positions are written straight to the DOM each
 // frame from the scene's projected coordinates, so none of this re-renders React.
-
-const TRACE: { route: string; via: string; status: string; ms: number }[] = [
-  { route: 'GET /', via: 'gateway', status: '200 OK', ms: 12 },
-  { route: 'GET /about', via: 'gateway → profile-svc', status: '200 OK', ms: 18 },
-  { route: 'GET /skills', via: 'gateway → skills-svc', status: '200 OK', ms: 9 },
-  { route: 'GET /projects', via: 'gateway → project-svc', status: '200 OK', ms: 24 },
-  { route: 'GET /experience', via: 'gateway → timeline-svc', status: '200 OK', ms: 15 },
-  { route: 'GET /credentials', via: 'gateway → credentials-svc', status: '200 OK', ms: 11 },
-  { route: 'GET /contact', via: 'gateway → profile-svc', status: '200 OK', ms: 31 },
-];
 
 interface MeshOverlayProps {
   activeIndex: number;
@@ -83,7 +74,7 @@ export const MeshOverlay: React.FC<MeshOverlayProps> = ({ activeIndex }) => {
 
       // Request progress along the backbone
       if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollStore.progress / 6)).toFixed(3)})`;
+        barRef.current.style.transform = `scaleX(${Math.min(1, Math.max(0, scrollStore.progress / (SECTORS.length - 1))).toFixed(3)})`;
       }
     };
     frame = requestAnimationFrame(tick);
@@ -93,7 +84,7 @@ export const MeshOverlay: React.FC<MeshOverlayProps> = ({ activeIndex }) => {
     };
   }, []);
 
-  const trace = TRACE[Math.min(activeIndex, TRACE.length - 1)];
+  const route = activeIndex === 0 ? '/' : '/' + SECTORS[activeIndex].id;
 
   return (
     <>
@@ -128,15 +119,9 @@ export const MeshOverlay: React.FC<MeshOverlayProps> = ({ activeIndex }) => {
       </div>
 
       <div className="trace-hud" aria-hidden="true">
-        <span className="trace-dot" aria-hidden="true" />
-        <span className="trace-route">{trace.route}</span>
-        <span className="trace-via">{trace.via}</span>
-        <span className="trace-status">
-          {trace.status} · {trace.ms}ms
-        </span>
-        <div className="trace-bar" aria-hidden="true">
-          <div ref={barRef} className="trace-bar-fill" />
-        </div>
+        <span>{String(activeIndex + 1).padStart(2, '0')}</span>
+        <div className="trace-bar"><div ref={barRef} className="trace-bar-fill" /></div>
+        <span className="trace-route">{route}</span>
       </div>
     </>
   );

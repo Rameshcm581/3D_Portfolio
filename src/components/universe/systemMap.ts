@@ -112,8 +112,8 @@ const HUB_LABELS: Record<number, { label: string; sub: string }> = {
   1: { label: 'profile-svc', sub: 'GET /about' },
   3: { label: 'project-svc', sub: 'GET /projects' },
   4: { label: 'timeline-svc', sub: 'GET /experience' },
-  5: { label: 'credentials-svc', sub: 'GET /credentials' },
-  6: { label: 'mail-svc', sub: 'POST /contact' },
+  5: { label: 'Education', sub: '/education' },
+  6: { label: 'Contact', sub: 'Email' },
 };
 
 export function buildSystemMap({ portrait }: BuildOptions): SystemMapData {
@@ -145,7 +145,7 @@ export function buildSystemMap({ portrait }: BuildOptions): SystemMapData {
     extra: Partial<MapNode> = {}
   ) => {
     nodes.push({
-      position: center.clone().add(offset.multiplyScalar(spread)),
+      position: center.clone().add(offset.multiplyScalar(cluster === 0 || cluster === 3 ? 1 : spread)),
       size: size * 0.8,
       cluster,
       color,

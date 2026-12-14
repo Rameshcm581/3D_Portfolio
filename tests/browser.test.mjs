@@ -66,13 +66,21 @@ for (const width of [1366, 820, 375]) {
       value: { writeText: async text => { window.copiedEmail = text; } },
     }));
     await copy.click();
-    await page.getByText('COPIED', { exact: true }).waitFor();
+    await page.getByText('Copied', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => window.copiedEmail), publicContent.portfolio.person.email);
     await page.keyboard.press('3');
     await page.waitForURL(url + '#skills');
     await page.getByRole('button', {name:'Databases', exact:true}).click();
     assert.equal(await page.locator('#skills-domain-title').innerText(), 'Databases');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const [key, section] of [['2', 'about'], ['5', 'experience'], ['6', 'education'], ['1', 'core']]) {
+      await page.keyboard.press(key);
+      await page.waitForURL(url + '#' + section);
+      await page.waitForFunction(id => document.getElementById(id).getBoundingClientRect().top < 100, section);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.getByRole('button', {name: 'Disable Reduced Motion'}).click();
+    await page.getByRole('button', {name: 'Enable Reduced Motion'}).click();
     assert.deepEqual(errors, []);
   });
 }
@@ -83,6 +91,6 @@ test('a failed lazy scene request leaves the portfolio usable', async t => {
   await page.route('**/UniverseCanvas-*.js', r => r.abort());
   await page.goto(url);
   await page.waitForSelector('[data-scene="failed"] .webgl-fallback-ambient', {timeout:10000});
-  await page.getByRole('button', {name:'VIEW PROJECTS'}).first().click();
+  await page.getByRole('button', {name:'View projects'}).first().click();
   await page.waitForURL(url + '#projects');
 });
